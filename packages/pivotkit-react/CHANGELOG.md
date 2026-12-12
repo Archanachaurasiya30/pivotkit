@@ -43,6 +43,11 @@ All notable changes to `pivotkit-react` are documented in this file. The format 
   stay as they are ([#1389](https://github.com/eizedev/pivotkit/issues/1389)).
 - On a touch screen the field list no longer cuts the left part of a grip's 44 px hit area, so a tap
   just left of a grip reaches it ([#1291](https://github.com/eizedev/pivotkit/issues/1291)).
+- The zones no longer fold right after a drop when the report is too low for them, such as at a
+  window height of 800 px ([#1289](https://github.com/eizedev/pivotkit/issues/1289)).
+- They stay open while the user works in the zones or the Fields list, and fold once the pointer and
+  the focus have left both and the pointer has rested for 250 ms
+  ([#1289](https://github.com/eizedev/pivotkit/issues/1289)).
 
 ## [0.16.1] - 2026-12-12
 

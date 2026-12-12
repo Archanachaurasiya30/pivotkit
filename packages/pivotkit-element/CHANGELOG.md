@@ -29,11 +29,10 @@ All notable changes to `pivotkit-element` are documented in this file. The forma
   changelog ([#1292](https://github.com/eizedev/pivotkit/issues/1292)).
 - On a phone, a field dragged from the Fields drawer lands in the zone the finger aims at. See
   pivotkit-react's changelog ([#1290](https://github.com/eizedev/pivotkit/issues/1290)).
-
-### Fixed
-
 - Download view names the file after a loaded file without its extension: `quarter.csv` gives
   `quarter.pivotkit.json`. See pivotkit-react's changelog ([#1389](https://github.com/eizedev/pivotkit/issues/1389)).
+- The zones no longer fold right after a drop when the report is too low for them. See
+  pivotkit-react's changelog ([#1289](https://github.com/eizedev/pivotkit/issues/1289)).
 
 ## [0.16.1] - 2026-12-12
 
