@@ -71,6 +71,29 @@ test.describe("keyboard and focus", () => {
         await expect.poll(() => chips(page, "filters")).toEqual(["Region"]);
     });
 
+    test("after a drop to another zone the focus is on the chip there; after a drop on the field list, on the chip at its place or the zone (#1288)", async ({ page }) => {
+        await page.goto("?data=sales");
+        const region = page.locator('[data-zone="rows"] .pk-chip[data-chip="Region"] .pk-handle');
+        await region.focus();
+        await page.keyboard.press("Space");
+        // the drag has started (its module loads on the focus), then it is over Columns
+        await expect(region).toHaveAttribute("aria-pressed", "true");
+        await page.keyboard.press("ArrowUp");
+        await expect(page.locator('[data-zone="cols"]')).toHaveClass(/pk-over/);
+        await page.keyboard.press("Space");
+        await expect.poll(() => chips(page, "cols")).toEqual(["Category", "Region"]);
+        await expect(page.locator('[data-zone="cols"] .pk-chip[data-chip="Region"] .pk-handle')).toBeFocused();
+        // by mouse on its grip, from Columns to the field list: Region is removed, the chip before it has the focus
+        const grip = (name) => page.locator(`[data-zone="cols"] .pk-chip[data-chip="${name}"] .pk-handle`);
+        await drag(page, grip("Region"), page.locator(".pk-panel"));
+        await expect.poll(() => chips(page, "cols")).toEqual(["Category"]);
+        await expect(grip("Category")).toBeFocused();
+        // the last chip of Columns: the zone has it
+        await drag(page, grip("Category"), page.locator(".pk-panel"));
+        await expect.poll(() => chips(page, "cols")).toEqual([]);
+        await expect(page.locator('[data-zone="cols"]')).toBeFocused();
+    });
+
     test("a keyboard drag is cancelled when the window is resized or the focus goes to a field outside the report; the keys are the field's again", async ({ page }) => {
         await page.goto("?data=sales");
         const status = page.locator('[data-testid="drag-status"]');

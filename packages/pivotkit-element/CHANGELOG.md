@@ -24,6 +24,8 @@ All notable changes to `pivotkit-element` are documented in this file. The forma
   ([#1290](https://github.com/eizedev/pivotkit/issues/1290)).
 - A chip in Filters names what it keeps ("Year: 2025", "Year: all"). See pivotkit-react's
   changelog ([#1299](https://github.com/eizedev/pivotkit/issues/1299)).
+- The drag and drop group's size budget is 32.7 KiB gzip (was 32.4 KiB): CI measured it at 32.6 KiB
+  with the focus that stays on a dropped chip ([#1288](https://github.com/eizedev/pivotkit/issues/1288)).
 
 ### Fixed
 
@@ -35,11 +37,10 @@ All notable changes to `pivotkit-element` are documented in this file. The forma
   `quarter.pivotkit.json`. See pivotkit-react's changelog ([#1389](https://github.com/eizedev/pivotkit/issues/1389)).
 - The zones no longer fold right after a drop when the report is too low for them. See
   pivotkit-react's changelog ([#1289](https://github.com/eizedev/pivotkit/issues/1289)).
-
-### Fixed
-
 - A chart whose code cannot be loaded says so, with **Try again**, as a menu does. See
   pivotkit-react's changelog ([#1294](https://github.com/eizedev/pivotkit/issues/1294)).
+- A chip dropped in another zone keeps the focus, and a removal hands it to the neighbouring chip.
+  See pivotkit-react's changelog ([#1288](https://github.com/eizedev/pivotkit/issues/1288)).
 
 ## [0.16.1] - 2026-12-12
 
