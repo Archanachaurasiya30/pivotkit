@@ -36,6 +36,11 @@ All notable changes to `pivotkit-element` are documented in this file. The forma
 - The zones no longer fold right after a drop when the report is too low for them. See
   pivotkit-react's changelog ([#1289](https://github.com/eizedev/pivotkit/issues/1289)).
 
+### Fixed
+
+- A chart whose code cannot be loaded says so, with **Try again**, as a menu does. See
+  pivotkit-react's changelog ([#1294](https://github.com/eizedev/pivotkit/issues/1294)).
+
 ## [0.16.1] - 2026-12-12
 
 ### Changed

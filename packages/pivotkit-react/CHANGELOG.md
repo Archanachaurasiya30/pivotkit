@@ -52,6 +52,9 @@ All notable changes to `pivotkit-react` are documented in this file. The format 
 - They stay open while the user works in the zones or the Fields list, and fold once the pointer and
   the focus have left both and the pointer has rested for 250 ms
   ([#1289](https://github.com/eizedev/pivotkit/issues/1289)).
+- A chart whose code cannot be loaded (offline, or `dist/chunks/` not deployed) says "The chart could
+  not be loaded." with **Try again**, as a menu does, instead of the browser's error with the chunk's
+  URL. A new text, `chartFailed` ([#1294](https://github.com/eizedev/pivotkit/issues/1294)).
 
 ## [0.16.1] - 2026-12-12
 
