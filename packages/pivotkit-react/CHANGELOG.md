@@ -15,6 +15,15 @@ All notable changes to `pivotkit-react` are documented in this file. The format 
 
 ### Changed
 
+- **Breaking:** a text field of month or day names, such as a `Month` column of "Jan" to "Jun", is in
+  calendar order on Rows and Columns, from pivotkit-core. Its menu, the table's header and its chip
+  call that order **Calendar order**, with the new label keys `sortCalendar` and `stateCalendar`
+  (German "Kalenderreihenfolge"). Choosing it writes no sort entry, and **A to Z** is a sort of its
+  own. "Custom order, reversed" is offered only for a stored or the host's custom order. The host's
+  `order` wins and keeps the name **Custom order**. Top N on such a field ranks the items it keeps by
+  its value, as on a field in A to Z; **Default order** brings the calendar back. The chart's tip to
+  switch a line to bars counts the calendar as an order. See pivotkit-core's
+  changelog ([upgrading](https://pivotkit.eize.dev/getting-started/upgrading/#next), [#1297](https://github.com/eizedev/pivotkit/issues/1297)).
 - npm keyword `data-analysis` in place of `self-service-bi`, as the repository's topics:
   pivotkit is no BI suite ([#840](https://github.com/eizedev/pivotkit/issues/840)).
 - Top N also sorts the items it keeps by the value it ranks by, largest first, when the field is
