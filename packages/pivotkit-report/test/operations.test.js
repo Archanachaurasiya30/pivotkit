@@ -112,6 +112,21 @@ test("render_view: a file of the format asked for (xlsx by default), its summary
     await assert.rejects(OPERATIONS.render_view.run({ source: "sales", view: {} }, { ...env, data: async () => ({ data: encoded.schema.fields, name: "x" }) }), (e) => e.code === "INVALID_INPUT");
 });
 
+test("render_view: a file's name loses its extension (pivotkit-core's withoutExtension), a source's own name keeps its dots", async () => {
+    const view = VIEW_GUIDE.examples[0].view;
+    const nameOf = async (name, nameIsFile) => (await OPERATIONS.render_view.run({ source: "sales", view, format: "csv" }, { ...env, data: async () => ({ data: encoded, name, nameIsFile }) })).file.name;
+    assert.equal(await nameOf("quarter.csv", true), "quarter");
+    assert.equal(await nameOf("Q1 v2.5 report", true), "Q1 v2.5 report");
+    assert.equal(await nameOf("orders.v2", false), "orders.v2");
+    assert.equal(await nameOf("Report v2.5", undefined), "Report v2.5");
+    // the stem in any script; "report" only when nothing is left
+    assert.equal(await nameOf("報告.csv", true), "報告");
+    assert.equal(await nameOf(".csv", true), "report");
+    // longer than 8 characters: no extension
+    assert.equal(await nameOf("notes.backup2024x", true), "notes.backup2024x");
+    assert.equal(await nameOf("", undefined), "report");
+});
+
 test("create_link: the view in the fragment of the source's page, the page's own fragment kept; no link without a page or for a broken view", async () => {
     const { result } = await OPERATIONS.create_link.run({ source: "sales", view: VIEW_GUIDE.examples[0].view, name: "By region" }, env);
     conforms("create_link", result);
@@ -341,4 +356,17 @@ test("render_view with inline: the file as asked (full by default) and beside it
     assert.equal(over.inline, undefined);
     // a locale with a numbering system of its own is refused: csv and json write Latin digits
     await assert.rejects(OPERATIONS.render_view.run({ source: "amounts", layout, format: "csv", locale: "ar-EG-u-nu-arab" }, amounts), (e) => e instanceof OperationError && e.code === "INVALID_INPUT" && /numbering/.test(e.message));
+});
+
+test("render_view reads its view once: written as JSON once, not again by render", async () => {
+    let written = 0;
+    const view = Object.defineProperty(structuredClone(VIEW_GUIDE.examples[0].view), "toJSON", {
+        value() {
+            written++;
+            return { ...this };
+        }
+    });
+    const out = await OPERATIONS.render_view.run({ source: "sales", view, format: "csv" }, env);
+    assert.equal(out.result.ok, true);
+    assert.equal(written, 1);
 });

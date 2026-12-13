@@ -2,9 +2,11 @@
  * The input a source-taking operation takes beyond pivotkit-report's table: `params` (values for a
  * source's parameters) and `data` (a table sent in the request, with source "inline:"). An extra input
  * is offered on a surface (MCP, REST and its OpenAPI document) only when the server's configuration
- * uses it, decided once at start (offersOf), so the schemas of a server without parameters stay as
- * they are. present() takes the extras out before the operation runs (withoutExtras), since the
- * operation's own schema refuses unknown keys.
+ * uses it, decided once at start (offersOf), so REST's schemas of a server without parameters stay as
+ * they are. MCP declares `params` on every tool that takes a source (pivotkit-mcp's inputSchemaOf);
+ * where no source takes any, checkParamsOffered answers the call, as it answers REST's request.
+ * present() takes the extras out before the operation runs (withoutExtras), since the operation's
+ * own schema refuses unknown keys.
  */
 
 import { OPERATIONS, OperationError } from "pivotkit-report/operations";
@@ -86,7 +88,11 @@ export function extraInputs(name, offers) {
  * fault. Hosts recognise the answer by "takes params"; it names no source, so it says nothing of
  * one the caller may not use.
  */
-export const NO_PARAMS_TEXT = "this server has no source that takes params; leave params out (GET /sources lists the sources)";
+const NO_PARAMS = "this server has no source that takes params; leave params out";
+export const NO_PARAMS_TEXT = `${NO_PARAMS} (GET /sources lists the sources)`;
+
+/** MCP's answer to the same: the tools declare `params` on every server, so a model may send it. */
+export const NO_PARAMS_TOOL_TEXT = `${NO_PARAMS} (list_sources lists the sources)`;
 
 /**
  * Refuses `params` with NO_PARAMS_TEXT where the surface offers none, for an operation that takes a
@@ -94,10 +100,11 @@ export const NO_PARAMS_TEXT = "this server has no source that takes params; leav
  * @param {string} name
  * @param {Record<string, unknown>} input
  * @param {SurfaceOffers | undefined} offers
+ * @param {{ text?: string }} [options]  text: the answer's words (NO_PARAMS_TEXT, REST's, by default)
  */
-export function checkParamsOffered(name, input, offers) {
+export function checkParamsOffered(name, input, offers, { text = NO_PARAMS_TEXT } = {}) {
     if (takesSource(name) && offers?.params !== true && input !== null && typeof input === "object" && Object.hasOwn(input, "params")) {
-        throw new OperationError("INVALID_INPUT", NO_PARAMS_TEXT);
+        throw new OperationError("INVALID_INPUT", text);
     }
 }
 

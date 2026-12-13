@@ -73,6 +73,25 @@ test("render to stdout: CSV of the view over the data, nothing else on stdout; i
     assert.equal(r.stderr, "");
 });
 
+test("render: a text column of month names comes in calendar order; a sort of the view's own wins (#1297)", async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "months.csv"), "Month,Amount\nMar,3\nJan,1\nApr,4\nFeb,2\n");
+    const view = (sort) => ({ format: "pivotkit-view", formatVersion: 2, view: { rows: ["Month"], values: [{ field: "Amount", agg: "sum" }], sort } });
+    writeFileSync(join(dir, "calendar.json"), JSON.stringify(view([])));
+    writeFileSync(join(dir, "az.json"), JSON.stringify(view([{ field: "Month", by: "label" }])));
+    const months = async (file) => {
+        const r = await run(["render", file, "--data", "months.csv", "-f", "csv"], { cwd: dir });
+        assert.equal(r.code, 0, r.stderr);
+        // the CSV's records (no quoted fields here): a header, the rows, then Grand Total
+        const [header, ...records] = r.stdout.split("\r\n").filter(Boolean).map((line) => line.split(","));
+        assert.deepEqual(header, ["Month", "Sum of Amount"]);
+        assert.equal(records.at(-1)?.[0], "Grand Total");
+        return records.slice(0, -1).map(([month]) => month);
+    };
+    assert.deepEqual(await months("calendar.json"), ["Jan", "Feb", "Mar", "Apr"]);
+    assert.deepEqual(await months("az.json"), ["Apr", "Feb", "Jan", "Mar"]);
+});
+
 test("--bom: a CSV file of -o starts with a byte order mark for Excel, stdout not; on and off decide", async () => {
     const dir = fixtureDir();
     const bom = (bytes) => bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
@@ -138,9 +157,14 @@ test("stdin: the view or the data, not both; data from stdin needs its format", 
     const data = await run(["render", "view.json", "--data", "-", "--data-format", "csv", "-f", "csv"], { cwd: dir, input: SALES_CSV });
     assert.equal(data.code, 0);
     assert.ok(data.stdout.includes("Grand Total,14"));
+    for (const format of ["tsv", "txt"]) {
+        const tabs = await run(["render", "view.json", "--data", "-", "--data-format", format, "-f", "csv"], { cwd: dir, input: SALES_CSV.replaceAll(",", "\t") });
+        assert.equal(tabs.code, 0, tabs.stderr);
+        assert.ok(tabs.stdout.includes("Grand Total,14"), format);
+    }
     const noFormat = await run(["render", "view.json", "--data", "-"], { cwd: dir, input: SALES_CSV });
     assert.equal(noFormat.code, 2);
-    assert.match(noFormat.stderr, /--data - needs --data-format/);
+    assert.match(noFormat.stderr, /--data - needs --data-format csv, tsv, txt, json or xlsx/);
     const both = await run(["render", "-", "--data", "-", "--data-format", "csv"], { cwd: dir, input: "{}" });
     assert.equal(both.code, 2);
     assert.match(both.stderr, /only one input can come from stdin/);

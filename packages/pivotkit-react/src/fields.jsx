@@ -139,6 +139,41 @@ function wordsOf(name) {
 }
 
 /**
+ * The field list's ref: its element kept in `el` and given to the drop target. The same function on
+ * every render: a new one hands the drag's manager null and the element again, and it observes the
+ * list anew each time.
+ * @param {{ current: HTMLElement | null }} elRef
+ * @param {(element: HTMLElement | null) => void} setNodeRef
+ */
+function useListRef(elRef, setNodeRef) {
+    return useCallback(
+        (node) => {
+            elRef.current = node;
+            setNodeRef(node);
+        },
+        [elRef, setNodeRef]
+    );
+}
+
+/**
+ * The hint under the panel's title. The drawer also has one for a touch screen, where a drag starts
+ * with a long press: styles.css shows it there in place of the generic one (#1291).
+ * @param {{ labels: import("./labels.js").UiLabels, drawer: boolean }} props
+ */
+function PanelHint({ labels, drawer }) {
+    return (
+        <>
+            {drawer ? (
+                <p className="pk-hint pk-touch-hint" data-testid="fields-touch-hint">
+                    {labels.fieldsTouchHint}
+                </p>
+            ) : null}
+            <p className="pk-hint">{labels.fieldsHint}</p>
+        </>
+    );
+}
+
+/**
  * @param {{ fields: Array<{ name: string, type: string }>, placed: Map<string, string[]>, labels: import("./labels.js").UiLabels,
  *   onAdd: (field: string, zone: string) => void, onNote: (text: string) => void, drawer: boolean, open: boolean, onClose: () => void,
  *   onFilter?: (field: string, anchor: HTMLElement | null) => void, showInfo?: boolean,
@@ -158,10 +193,7 @@ function FieldPanel({ fields, placed, labels, onAdd, onNote, onFilter, drawer, o
     const modal = drawer && open;
     const el = useRef(/** @type {HTMLElement | null} */ (null));
     const { onKeyDown } = useModal(el, modal, onClose, "[data-pk-opener='fields']");
-    const ref = (node) => {
-        el.current = node;
-        setNodeRef(node);
-    };
+    const ref = useListRef(el, setNodeRef);
     // where the focus goes once the list folded or opened by a button of its own: the control that
     // stands in that button's place ("rail", "collapse") or the search field ("search")
     const refocus = useRef(/** @type {string | null} */ (null));
@@ -259,7 +291,7 @@ function FieldPanel({ fields, placed, labels, onAdd, onNote, onFilter, drawer, o
                     </button>
                 ) : null}
             </div>
-            <p className="pk-hint">{labels.fieldsHint}</p>
+            <PanelHint labels={labels} drawer={drawer} />
             <label className="pk-search" data-pk-focus="search">
                 <Icon name="search" />
                 <span className="pk-sr">{labels.searchFields}</span>

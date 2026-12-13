@@ -37,14 +37,14 @@ of one exact version.
 
 ## A complete page to copy { #a-complete-page }
 
-A few commands and one file, no build step:
+A few commands and two files, no build step:
 
 ```bash
 mkdir pivot-page && cd pivot-page
 npm init -y
 npm install pivotkit-element
 mkdir -p assets/pivotkit-element && cp -R node_modules/pivotkit-element/dist assets/pivotkit-element/
-# put index.html (below) into pivot-page/, then serve the folder:
+# put index.html and report.js (below) into pivot-page/, then serve the folder:
 npx --yes http-server -p 8080 .     # any static server; runs until Ctrl-C; open http://localhost:8080/
 ```
 
@@ -61,43 +61,35 @@ npx --yes http-server -p 8080 .     # any static server; runs until Ctrl-C; open
 </head>
 <body>
     <pivot-report height="640" default-view='{"rows":["Region"],"cols":["Product"],"values":[{"field":"Sales","agg":"sum"}]}'></pivot-report>
-    <script type="module">
-        const rows = [
-            { Region: "North", Product: "A", Sales: 120, Date: "2026-01-05" },
-            { Region: "North", Product: "B", Sales: 80, Date: "2026-01-20" },
-            { Region: "South", Product: "B", Sales: 340, Date: "2026-02-14" },
-            { Region: "West", Product: "A", Sales: 210, Date: "2026-03-02" }
-        ];
-        document.querySelector("pivot-report").data = rows;
-    </script>
+    <script type="module" src="/report.js"></script>
 </body>
 </html>
 ```
 
+`report.js`:
+
+```js
+const rows = [
+    { Region: "North", Product: "A", Sales: 120, Date: "2026-01-05" },
+    { Region: "North", Product: "B", Sales: 80, Date: "2026-01-20" },
+    { Region: "South", Product: "B", Sales: 340, Date: "2026-02-14" },
+    { Region: "West", Product: "A", Sales: 210, Date: "2026-03-02" }
+];
+document.querySelector("pivot-report").data = rows;
+```
+
 Serve the page over HTTP. Do not open it as a file: the element loads its chunks by URL.
+
+The page has no inline script, so it also runs under the strict
+[Content-Security-Policy](../security.md#content-security-policy) the element was measured with
+(`script-src 'self'`). A script that sets the element's properties must be a file of an allowed
+origin or carry a nonce.
 
 ## The first report
 
-The same in parts, as a page with its own script file. `rows` is your data, an array of objects:
-
-```html
-<script type="module" src="/assets/pivotkit-element/dist/index.js"></script>
-
-<pivot-report
-    locale="de-DE"
-    height="640"
-    default-view='{"rows":["Region"],"values":[{"field":"Sales","agg":"sum"}]}'
-></pivot-report>
-
-<script type="module" src="/assets/report.js"></script>
-```
+The page above is the first report. Its `report.js` can set more and listen for changes:
 
 ```js
-// report.js
-const rows = [
-    { Region: "North", Product: "A", Sales: 120 },
-    { Region: "South", Product: "B", Sales: 340 }
-];
 const report = document.querySelector("pivot-report");
 report.data = rows;                        // an array of objects; a property, never an attribute
 report.templates = [{ name: "By region", view: { rows: ["Region"] } }];
@@ -106,8 +98,8 @@ report.addEventListener("pivot-view-change", (e) => {
 });
 ```
 
-- Simple settings are **attributes**, such as `locale`, `theme`, `height` and `file-name`. The start
-  view fits in `default-view` as JSON.
+- Simple settings are **attributes**, such as `locale` (`locale="de-DE"`), `theme`, `height` and
+  `file-name`. The start view fits in `default-view` as JSON.
 - Data, templates, labels and field defaults are **properties** set from a script.
 - Every change is a `pivot-view-change` event. A click on a value is `pivot-cell-click`. All events
   bubble and cross the shadow root, so a listener on the document gets them too.
